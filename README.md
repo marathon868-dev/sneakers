@@ -244,3 +244,20 @@ README.md
 - `EnsureCreated` выбран вместо миграций, чтобы проект запускался одной командой; каноническая схема зафиксирована в `database/schema.sql`.
 - Изображения кроссовок взяты из открытых источников и обработаны локально (удалён шахматный фон, обрезаны поля) скриптом `tools/process_images_rembg.py`.
 - Шрифт Manrope подключён локально из `wwwroot/fonts`, внешние CDN не используются.
+
+---
+
+## 11. Деплой
+
+В репозитории есть `Dockerfile` и `render.yaml`. Контейнер использует SQLite и слушает порт из `PORT`, поэтому для показа хватит бесплатного хостинга.
+
+Подробная инструкция: [docs/DEPLOY.md](docs/DEPLOY.md).
+
+Быстрый локальный запуск в Docker:
+
+```bash
+docker build -t sneakerlab .
+docker run -p 8080:8080 -e Database__Provider=Sqlite sneakerlab
+```
+
+Для постоянного хранения данных подключите PostgreSQL через `ConnectionStrings__Postgres` и `Database__Provider=Postgres`.

@@ -1,0 +1,11 @@
+.git
+.gitignore
+**/bin/
+**/obj/
+**/App_Data/
+docs/
+database/
+tools/
+image-backups/
+README.md
+*.docx

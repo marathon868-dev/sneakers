@@ -13,5 +13,9 @@
     <!-- Перекрываем транзитивную 2.1.11 с известной уязвимостью GHSA-2m69-gcr7-jv3q. -->
     <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.14" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- CSV-файлы нужны DataSeeder и в опубликованном приложении, и в Docker-образе. -->
+    <None Update="Data\Import\*.csv" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 
 </Project>

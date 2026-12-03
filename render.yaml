@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: sneakerlab
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: Database__Provider
+        value: Sqlite
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
