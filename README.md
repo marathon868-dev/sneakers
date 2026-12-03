@@ -249,7 +249,7 @@ README.md
 
 ## 11. Деплой
 
-В репозитории есть `Dockerfile` и `render.yaml`. Контейнер использует SQLite и слушает порт из `PORT`, поэтому для показа хватит бесплатного хостинга.
+В репозитории есть `Dockerfile`, `render.yaml` и готовые файлы для **Hugging Face Spaces** в `deploy/huggingface/`. Контейнер использует SQLite и слушает порт из `PORT`, поэтому для показа хватит бесплатного хостинга.
 
 Подробная инструкция: [docs/DEPLOY.md](docs/DEPLOY.md).
 

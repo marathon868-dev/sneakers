@@ -1,28 +1,51 @@
 # Деплой SneakerLab
 
-В репозитории есть `Dockerfile` (multi-stage, .NET 10) и `render.yaml` для Render.
-Контейнер слушает порт из переменной `PORT` (по умолчанию 8080) и использует SQLite,
-поэтому для демонстрации не нужна внешняя база.
+В репозитории есть `Dockerfile` (multi-stage, .NET 10). Контейнер использует SQLite
+и слушает порт из переменной `PORT` (по умолчанию 8080), поэтому для демонстрации
+не нужна внешняя база.
 
-## Вариант 1. Koyeb (бесплатно, без карты)
+## Вариант 1. Hugging Face Spaces (бесплатно, без карты)
 
-1. Зарегистрируйтесь на <https://app.koyeb.com/> через GitHub.
-2. **Create Service → GitHub** и выберите репозиторий `marathon868-dev/sneakers`.
-3. Builder: **Dockerfile**, порт: **8080**.
-4. Добавьте переменные окружения:
-   - `Database__Provider=Sqlite`
-   - `ASPNETCORE_ENVIRONMENT=Production`
-5. Instance: **Free** → **Deploy**.
+Готовые файлы лежат в `deploy/huggingface/`:
 
-После сборки Koyeb выдаст публичный `https://*.koyeb.app`.
+- `Dockerfile` — клонирует публичный репозиторий и собирает приложение, слушает порт 7860;
+- `README.md` — карточка Space с обязательным frontmatter (`sdk: docker`, `app_port: 7860`).
+
+Порядок:
+
+1. Зарегистрируйтесь на <https://huggingface.co/join>.
+2. Создайте токен типа **Write**: <https://huggingface.co/settings/tokens>.
+3. Создайте Space и запушьте туда файлы:
+
+```bash
+TOKEN=...            # токен HF
+USER=...             # логин HF
+curl -X POST https://huggingface.co/api/repos/create \
+  -H "Authorization: Bearer $TOKEN" \
+  -d "{\"name\":\"sneakerlab\",\"type\":\"space\",\"sdk\":\"docker\",\"private\":false}"
+
+git init hf-space && cd hf-space
+cp ../deploy/huggingface/Dockerfile ../deploy/huggingface/README.md .
+git add . && git commit -m "SneakerLab demo"
+git push https://$USER:$TOKEN@huggingface.co/spaces/$USER/sneakerlab main
+```
+
+Адрес будет `https://<USER>-sneakerlab.hf.space`. Первая сборка занимает 5–10 минут,
+статус виден на странице Space. Бесплатный Space засыпает после 48 часов без запросов
+и просыпается при первом открытии.
+
+Данные SQLite живут в `/tmp` и пересоздаются при рестарте контейнера — для демо это
+плюс: база всегда в исходном состоянии.
 
 ## Вариант 2. Render
 
 В репозитории лежит `render.yaml` (Blueprint, free plan). В Render:
 **New → Blueprint → подключить репозиторий** — настройки подхватятся автоматически.
+Либо через API: `POST https://api.render.com/v1/services` с типом `web_service`,
+`plan: free`, `env: docker`.
 
 > Бесплатный Render засыпает после простоя, первый запрос может грузиться около минуты.
-> Из некоторых сетей РФ dashboard.render.com может быть недоступен.
+> Из некоторых сетей РФ dashboard.render.com недоступен.
 
 ## Вариант 3. Любой VPS / Docker
 
