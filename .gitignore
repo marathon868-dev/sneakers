@@ -1,0 +1,23 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+## Данные приложения
+SneakerStore/App_Data/
+*.db
+*.db-shm
+*.db-wal
+
+## Локальная инфраструктура и временные файлы
+.pg/
+image-backups/
+images-preview.png
+vans-crop.png
+rembg-test.png
+
+## Прочее
+.DS_Store
+Thumbs.db

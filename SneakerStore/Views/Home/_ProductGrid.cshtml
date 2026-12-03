@@ -1,0 +1,107 @@
+@model CatalogPageViewModel
+@{
+    var returnUrl = Context.Request.Headers["Referer"].ToString();
+    if (string.IsNullOrWhiteSpace(returnUrl))
+    {
+        returnUrl = "/#catalog";
+    }
+}
+<div class="product-grid" data-grid data-total="@Model.Products.Count">
+    @if (Model.Products.Count == 0)
+    {
+        <div class="empty-state empty-state--wide">
+            <span class="empty-state__icon"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-search"></use></svg></span>
+            <h3>Ничего не найдено</h3>
+            <p>Попробуйте изменить запрос или выбрать другую категорию.</p>
+            <button type="button" class="btn btn--secondary" data-reset-filters>Сбросить фильтры</button>
+        </div>
+    }
+    else
+    {
+        foreach (var product in Model.Products)
+        {
+            <article class="product-card @(product.IsLowStock ? "product-card--low" : "") @(product.IsOutOfStock ? "product-card--out" : "")">
+                <div class="product-card__media">
+                    @if (product.IsOutOfStock)
+                    {
+                        <span class="badge badge--muted">Нет в наличии</span>
+                    }
+                    else if (product.HasDiscount)
+                    {
+                        <span class="badge badge--discount">
+                            <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-percent"></use></svg>
+                            −@product.DiscountPercent%
+                        </span>
+                    }
+                    <a class="product-card__image-link" href="/product/@product.Id">
+                        <img src="@product.ImageUrl" alt="@product.Name" loading="lazy" />
+                    </a>
+                </div>
+
+                <div class="product-card__body">
+                    <div class="product-card__meta">
+                        <span class="product-card__brand">@product.BrandName</span>
+                        <span class="product-card__category">@product.CategoryName</span>
+                    </div>
+
+                    <h3 class="product-card__title">
+                        <a href="/product/@product.Id">@product.Name</a>
+                    </h3>
+
+                    <div class="product-card__rating">
+                        <svg class="icon icon--star" aria-hidden="true"><use href="/images/icons.svg#i-star"></use></svg>
+                        <strong>@product.Rating.ToString("0.0")</strong>
+                        <span>@product.ReviewCount @Plural(product.ReviewCount, "отзыв", "отзыва", "отзывов")</span>
+                    </div>
+
+                    <div class="product-card__price-row">
+                        <span class="price">@Money(product.Price)</span>
+                        @if (product.HasDiscount)
+                        {
+                            <span class="price-old">@Money(product.OldPrice)</span>
+                        }
+                    </div>
+
+                    <div class="product-card__stock @(product.IsOutOfStock ? "stock--out" : product.IsLowStock ? "stock--low" : "")">
+                        <span class="stock-dot"></span>
+                        @Stock(product.Stock)
+                    </div>
+
+                    <div class="product-card__footer">
+                        @if (product.IsOutOfStock)
+                        {
+                            <span class="btn btn--card btn--disabled">Нет в наличии</span>
+                        }
+                        else
+                        {
+                            <details class="quick-add">
+                                <summary class="btn btn--card">
+                                    В корзину
+                                    <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-cart"></use></svg>
+                                </summary>
+                                <div class="quick-add__menu">
+                                    <div class="quick-add__title">Выберите размер</div>
+                                    <div class="quick-add__sizes">
+                                        @foreach (var variant in product.AvailableVariants)
+                                        {
+                                            <form method="post" action="/cart/add">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="variantId" value="@variant.Id" />
+                                                <input type="hidden" name="quantity" value="1" />
+                                                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                                <button type="submit" class="size-chip">@variant.Size</button>
+                                            </form>
+                                        }
+                                    </div>
+                                </div>
+                            </details>
+                        }
+                        <a class="product-card__more" href="/product/@product.Id" aria-label="Подробнее о @product.Name">
+                            <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-arrow-right"></use></svg>
+                        </a>
+                    </div>
+                </div>
+            </article>
+        }
+    }
+</div>

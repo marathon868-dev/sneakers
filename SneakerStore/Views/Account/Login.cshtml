@@ -1,0 +1,84 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Вход";
+}
+<div class="container auth-page">
+    <div class="auth-card">
+        <div class="auth-card__visual">
+            <a class="brand" href="/">
+                <span class="brand__mark"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-shoe"></use></svg></span>
+                <span class="brand__name">sneaker<span>lab</span></span>
+            </a>
+            <div class="auth-card__visual-text">
+                <span class="auth-card__eyebrow">Личный кабинет</span>
+                <h2>Ваши пары всегда под рукой</h2>
+                <p>История заказов, статусы доставки и быстрый повторный заказ — в одном месте.</p>
+            </div>
+            <ul class="auth-benefits">
+                <li><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-package"></use></svg> Статусы заказов в реальном времени</li>
+                <li><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-percent"></use></svg> Персональные скидки до 25%</li>
+                <li><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-shield"></use></svg> Безопасный вход без пароля</li>
+            </ul>
+        </div>
+
+        <div class="auth-card__form">
+            <h1>Вход по логину</h1>
+            <p class="auth-card__hint">Пароль не нужен — просто введите свой логин.</p>
+
+            <form method="post" action="/login" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div asp-validation-summary="ModelOnly" class="form-alert" role="alert"></div>
+
+                <label class="field">
+                    <span class="field__label">Логин</span>
+                    <span class="field__control">
+                        <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-user"></use></svg>
+                        <input asp-for="Login" class="field__input field__input--icon" placeholder="Например, ivan" autocomplete="username" autofocus />
+                    </span>
+                    <span asp-validation-for="Login" class="field__error"></span>
+                </label>
+
+                <button class="btn btn--primary btn--wide" type="submit">
+                    Войти
+                    <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-arrow-right"></use></svg>
+                </button>
+            </form>
+
+            <div class="demo-logins">
+                <span class="demo-logins__title">Демо-аккаунты</span>
+                <div class="demo-logins__grid">
+                    <form method="post" action="/login">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="Login" value="admin" />
+                        <button type="submit" class="demo-login">
+                            <strong>admin</strong>
+                            <span>Администратор</span>
+                        </button>
+                    </form>
+                    <form method="post" action="/login">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="Login" value="manager" />
+                        <button type="submit" class="demo-login">
+                            <strong>manager</strong>
+                            <span>Менеджер</span>
+                        </button>
+                    </form>
+                    <form method="post" action="/login">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="Login" value="ivan" />
+                        <button type="submit" class="demo-login">
+                            <strong>ivan</strong>
+                            <span>Покупатель</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <a class="auth-card__back" href="/">
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-arrow-left"></use></svg>
+                Вернуться в каталог
+            </a>
+        </div>
+    </div>
+</div>

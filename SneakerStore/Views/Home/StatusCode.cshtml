@@ -1,0 +1,22 @@
+@{
+    var code = ViewData["StatusCode"] as int? ?? 0;
+    var notFound = code == 404;
+    ViewData["Title"] = notFound ? "Страница не найдена" : "Ошибка";
+}
+<div class="container page-container">
+    <div class="empty-state empty-state--page">
+        <span class="empty-state__icon"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-alert"></use></svg></span>
+        <h1>@(notFound ? "Страница не найдена" : "Что-то пошло не так")</h1>
+        <p>@(notFound
+            ? "Возможно, страница удалена или адрес введён с опечаткой."
+            : "Мы не смогли обработать запрос. Попробуйте обновить страницу или вернуться в каталог.")</p>
+        @if (code > 0)
+        {
+            <p class="text-muted">Код ответа: @code</p>
+        }
+        <div class="empty-state__actions">
+            <a class="btn btn--primary" href="/">На главную</a>
+            <a class="btn btn--secondary" href="/#catalog">В каталог</a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,124 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Панель управления";
+    ViewData["AdminSection"] = "dashboard";
+}
+<div class="container page-container">
+    <div class="page-head">
+        <div>
+            <span class="kicker">Администрирование</span>
+            <h1>Панель управления</h1>
+            <p>Заказы, остатки и показатели магазина</p>
+        </div>
+        <span class="badge badge--soft">@User.Identity!.Name</span>
+    </div>
+
+    @await Html.PartialAsync("_AdminNav")
+
+    <div class="admin-stats">
+        <div class="admin-stat">
+            <span class="admin-stat__icon admin-stat__icon--violet"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-package"></use></svg></span>
+            <div class="admin-stat__body">
+                <span>Всего заказов</span>
+                <strong>@Model.OrdersCount</strong>
+            </div>
+        </div>
+        <div class="admin-stat">
+            <span class="admin-stat__icon admin-stat__icon--green"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-wallet"></use></svg></span>
+            <div class="admin-stat__body">
+                <span>Выручка</span>
+                <strong>@Money(Model.Revenue)</strong>
+            </div>
+        </div>
+        <div class="admin-stat">
+            <span class="admin-stat__icon admin-stat__icon--blue"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-store"></use></svg></span>
+            <div class="admin-stat__body">
+                <span>Товаров в каталоге</span>
+                <strong>@Model.ProductsCount</strong>
+            </div>
+        </div>
+        <div class="admin-stat @(Model.LowStockCount > 0 ? "admin-stat--alert" : "")">
+            <span class="admin-stat__icon admin-stat__icon--red"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-alert"></use></svg></span>
+            <div class="admin-stat__body">
+                <span>Заканчиваются</span>
+                <strong>@Model.LowStockCount</strong>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.PendingStockOrders > 0)
+    {
+        <div class="admin-callout">
+            <span class="admin-callout__icon"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-refresh"></use></svg></span>
+            <div>
+                <strong>@Model.PendingStockOrders @Format.Plural(Model.PendingStockOrders, "заказ", "заказа", "заказов") без списания остатков</strong>
+                <p>Пересчитайте остатки, чтобы количество на складе соответствовало оформленным заказам.</p>
+            </div>
+            <form method="post" action="/admin/products/recalculate">
+                @Html.AntiForgeryToken()
+                <button class="btn btn--primary btn--sm" type="submit">Пересчитать</button>
+            </form>
+        </div>
+    }
+
+    <div class="admin-grid">
+        <section class="table-card">
+            <div class="table-card__head">
+                <div><h2>Последние заказы</h2><p>Свежие оформления</p></div>
+                <a class="link-arrow" href="/admin/orders">Все заказы <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-arrow-right"></use></svg></a>
+            </div>
+            @if (Model.RecentOrders.Count == 0)
+            {
+                <div class="table-empty">Заказов пока нет</div>
+            }
+            else
+            {
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Заказ</th><th>Дата</th><th>Статус</th><th class="text-right">Сумма</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model.RecentOrders)
+                        {
+                            <tr>
+                                <td><a class="table-link" href="/admin/orders/@order.Id">@order.OrderNumber</a></td>
+                                <td>@DateTime(order.CreatedAt)</td>
+                                <td><span class="status @StatusCss(order.StatusCode)">@order.StatusName</span></td>
+                                <td class="text-right"><strong>@Money(order.TotalAmount)</strong></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </section>
+
+        <section class="table-card">
+            <div class="table-card__head">
+                <div><h2>Низкий остаток</h2><p>Позиции, требующие внимания</p></div>
+                <a class="link-arrow" href="/admin/products">К остаткам <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-arrow-right"></use></svg></a>
+            </div>
+            @if (Model.LowStockProducts.Count == 0)
+            {
+                <div class="table-empty">Все позиции в достатке</div>
+            }
+            else
+            {
+                <div class="low-stock-list">
+                    @foreach (var product in Model.LowStockProducts)
+                    {
+                        <div class="low-stock-item @(product.IsOutOfStock ? "low-stock-item--out" : "")">
+                            <span class="low-stock-item__image"><img src="@product.ImageUrl" alt="@product.Name" /></span>
+                            <div class="low-stock-item__info">
+                                <strong>@product.Name</strong>
+                                <span>@product.BrandName · @product.CategoryName</span>
+                            </div>
+                            <span class="stock-pill @(product.IsOutOfStock ? "stock-pill--out" : "stock-pill--low")">
+                                @product.TotalStock шт.
+                            </span>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+</div>

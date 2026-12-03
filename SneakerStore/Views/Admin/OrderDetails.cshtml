@@ -1,0 +1,116 @@
+@model AdminOrderPageViewModel
+@{
+    ViewData["Title"] = $"Заказ {Model.OrderNumber}";
+    ViewData["AdminSection"] = "orders";
+}
+<div class="container page-container">
+    <div class="page-head">
+        <div>
+            <nav class="breadcrumbs" aria-label="Хлебные крошки">
+                <a href="/admin">Панель</a>
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-chevron-right"></use></svg>
+                <a href="/admin/orders">Заказы</a>
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-chevron-right"></use></svg>
+                <span>@Model.OrderNumber</span>
+            </nav>
+            <h1>Заказ @Model.OrderNumber</h1>
+            <p>@DateTime(Model.CreatedAt) · клиент @Model.CustomerName (@Model.CustomerLogin)</p>
+        </div>
+        <span class="status status--lg @StatusCss(Model.StatusCode)">@Model.Statuses.FirstOrDefault(x => x.Id == Model.StatusId)?.Name</span>
+    </div>
+
+    @await Html.PartialAsync("_AdminNav")
+
+    <div class="order-layout">
+        <div class="order-main">
+            <section class="form-card">
+                <div class="form-card__head">
+                    <span class="form-card__step"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-package"></use></svg></span>
+                    <div><h2>Состав заказа</h2><p>@Items(Model.Lines.Sum(x => x.Quantity))</p></div>
+                </div>
+                <div class="order-lines">
+                    @foreach (var line in Model.Lines)
+                    {
+                        <div class="order-line">
+                            <span class="order-line__image"><img src="@line.ImageUrl" alt="@line.ProductName" /></span>
+                            <div class="order-line__info">
+                                <strong>@line.ProductName</strong>
+                                <span>Размер @line.Size · @line.Quantity шт.</span>
+                            </div>
+                            <div class="order-line__price">
+                                <span>@Money(line.UnitPrice)</span>
+                                <strong>@Money(line.LineTotal)</strong>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="order-total-row">
+                    <span>Итого по заказу</span>
+                    <strong>@Money(Model.TotalAmount)</strong>
+                </div>
+                <div class="order-flags">
+                    <span class="flag @(Model.StockApplied ? "flag--green" : "flag--amber")">
+                        <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-@(Model.StockApplied ? "check-circle" : "clock")"></use></svg>
+                        @(Model.StockApplied ? "Остатки списаны" : "Остатки не списаны")
+                    </span>
+                    <span class="flag">
+                        <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-user"></use></svg>
+                        @Model.CustomerName
+                    </span>
+                </div>
+            </section>
+
+            <section class="form-card">
+                <div class="form-card__head">
+                    <span class="form-card__step"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-edit"></use></svg></span>
+                    <div><h2>Управление заказом</h2><p>Измените статус или контактные данные</p></div>
+                </div>
+                <form method="post" action="/admin/orders/@Model.Id" class="form-grid">
+                    @Html.AntiForgeryToken()
+                    <label class="field">
+                        <span class="field__label">Статус</span>
+                        <span class="field__select-wrap">
+                            <select name="statusId" class="field__input field__input--select">
+                                @foreach (var status in Model.Statuses)
+                                {
+                                    <option value="@status.Id" selected="@(status.Id == Model.StatusId)">@status.Name</option>
+                                }
+                            </select>
+                            <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-chevron-down"></use></svg>
+                        </span>
+                    </label>
+                    <label class="field">
+                        <span class="field__label">Телефон</span>
+                        <input class="field__input" name="editPhone" value="@Model.EditPhone" data-phone-input />
+                    </label>
+                    <label class="field field--full">
+                        <span class="field__label">Адрес</span>
+                        <input class="field__input" name="editAddress" value="@Model.EditAddress" />
+                    </label>
+                    <div class="field field--full form-actions">
+                        <button class="btn btn--primary" type="submit">
+                            <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-check"></use></svg>
+                            Сохранить изменения
+                        </button>
+                        <a class="btn btn--ghost" href="/admin/orders">Назад к списку</a>
+                    </div>
+                </form>
+            </section>
+        </div>
+
+        <aside class="order-summary">
+            <h2>Данные клиента</h2>
+            <div class="info-rows">
+                <div><span>Имя</span><strong>@Model.CustomerName</strong></div>
+                <div><span>Логин</span><strong>@Model.CustomerLogin</strong></div>
+                <div><span>Телефон</span><strong>@Model.Phone</strong></div>
+                <div><span>Адрес</span><strong>@Model.Address</strong></div>
+            </div>
+            <div class="cart-summary__total"><span>Сумма</span><strong>@Money(Model.TotalAmount)</strong></div>
+            <a class="btn btn--ghost btn--wide" href="/order/@Model.Id">
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-eye"></use></svg>
+                Открыть как покупатель
+            </a>
+        </aside>
+    </div>
+</div>

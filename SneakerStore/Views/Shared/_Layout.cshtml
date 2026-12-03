@@ -1,0 +1,194 @@
+﻿@inject CartService CartService
+@{
+    var title = ViewData["Title"] as string;
+    var roleName = User.FindFirst("RoleName")?.Value;
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isStaff = User.IsInRole("Admin") || User.IsInRole("Manager");
+    var cartCount = CartService.Count;
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#6d28d9" />
+    <title>@(string.IsNullOrWhiteSpace(title) ? "SneakerLab — кроссовки с характером" : $"{title} — SneakerLab")</title>
+    <link rel="preload" href="~/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<a class="skip-link" href="#main">Перейти к содержимому</a>
+
+<header class="site-header">
+    <div class="header-top">
+        <div class="container header-top__inner">
+            <nav class="header-top__nav" aria-label="Информация">
+                <a href="/">Главная</a>
+                <a href="/#catalog">Каталог</a>
+                <a href="/account">Мои заказы</a>
+                @if (isStaff)
+                {
+                    <a href="/admin">Панель управления</a>
+                }
+            </nav>
+            <div class="header-top__meta">
+                <span><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-map-pin"></use></svg> Казань</span>
+                <span><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-clock"></use></svg> 10:00–22:00</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="header-main">
+        <div class="container header-main__inner">
+            <a class="brand" href="/" aria-label="SneakerLab — на главную">
+                <span class="brand__mark"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-shoe"></use></svg></span>
+                <span class="brand__name">sneaker<span>lab</span></span>
+            </a>
+
+            <form class="header-search" action="/" method="get" role="search">
+                <svg class="icon header-search__icon" aria-hidden="true"><use href="/images/icons.svg#i-search"></use></svg>
+                <input type="search" name="q" value="@Context.Request.Query["q"]" placeholder="Искать кроссовки, бренд или модель" aria-label="Поиск по каталогу" autocomplete="off" />
+                <button class="header-search__button" type="submit" aria-label="Искать">
+                    <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-arrow-right"></use></svg>
+                </button>
+            </form>
+
+            <div class="header-actions">
+                @if (isAuthenticated)
+                {
+                    <div class="header-user">
+                        <a class="header-action" href="/account">
+                            <span class="header-action__icon"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-user"></use></svg></span>
+                            <span class="header-action__text">
+                                <span class="header-action__label">@roleName</span>
+                                <span class="header-action__value">@User.Identity!.Name</span>
+                            </span>
+                        </a>
+                        <form class="header-logout" method="post" action="/logout">
+                            @Html.AntiForgeryToken()
+                            <button class="icon-button icon-button--ghost" type="submit" aria-label="Выйти из аккаунта" title="Выйти">
+                                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-logout"></use></svg>
+                            </button>
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    <a class="header-action" href="/login">
+                        <span class="header-action__icon"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-user"></use></svg></span>
+                        <span class="header-action__text">
+                            <span class="header-action__label">Войти</span>
+                            <span class="header-action__value">Личный кабинет</span>
+                        </span>
+                    </a>
+                }
+
+                <a class="header-action header-action--cart" href="/cart">
+                    <span class="header-action__icon">
+                        <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-cart"></use></svg>
+                        <span class="cart-badge" data-cart-count>@cartCount</span>
+                    </span>
+                    <span class="header-action__text">
+                        <span class="header-action__label">Корзина</span>
+                        <span class="header-action__value" data-cart-label>@Items(cartCount)</span>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="header-nav">
+        <div class="container header-nav__inner">
+            <a class="header-nav__catalog" href="/#catalog">
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-grid"></use></svg>
+                Каталог
+            </a>
+            <div class="header-nav__links" aria-label="Категории">
+                <a href="/?category=running#catalog">Беговые</a>
+                <a href="/?category=basketball#catalog">Баскетбольные</a>
+                <a href="/?category=lifestyle#catalog">Повседневные</a>
+                <a href="/?category=skate#catalog">Скейт</a>
+                <a href="/?category=kids#catalog">Детские</a>
+            </div>
+            <a class="header-nav__promo" href="/?sort=discount#catalog">
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-percent"></use></svg>
+                Скидка 25%
+            </a>
+        </div>
+    </div>
+</header>
+
+<main id="main" class="site-main">
+    @RenderBody()
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-grid">
+        <div class="footer-brand">
+            <a class="brand brand--footer" href="/">
+                <span class="brand__mark"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-shoe"></use></svg></span>
+                <span class="brand__name">sneaker<span>lab</span></span>
+            </a>
+            <p>Кроссовки для города, спорта и повседневных маршрутов. Оригинальные модели, быстрая доставка и понятный возврат.</p>
+            <span class="footer-note">
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-shield"></use></svg>
+                Безопасная оплата и проверенные поставщики
+            </span>
+        </div>
+
+        <div class="footer-column">
+            <h3>Покупателям</h3>
+            <a href="/#catalog">Каталог</a>
+            <a href="/cart">Корзина</a>
+            <a href="/account">Мои заказы</a>
+            <a href="/login">Личный кабинет</a>
+        </div>
+
+        <div class="footer-column">
+            <h3>Сервис</h3>
+            <span><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-truck"></use></svg> Доставка 1–2 дня</span>
+            <span><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-refresh"></use></svg> Возврат 14 дней</span>
+            <span><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-shield"></use></svg> Гарантия оригинала</span>
+            <span><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-headset"></use></svg> Поддержка 10:00–22:00</span>
+        </div>
+
+        <div class="footer-column footer-column--contacts">
+            <h3>Контакты</h3>
+            <a href="tel:+78005553535">+7 800 555-35-35</a>
+            <a href="mailto:help@sneakerlab.ru">help@sneakerlab.ru</a>
+            <span><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-map-pin"></use></svg> Казань, ул. Баумана, 12</span>
+        </div>
+    </div>
+    <div class="container footer-bottom">
+        <span>© @System.DateTime.Now.Year SneakerLab. Учебный проект.</span>
+        <span>Дизайн вдохновлён современными маркетплейсами, но не является копией.</span>
+    </div>
+</footer>
+
+<div class="toast-stack" id="toast-stack" aria-live="polite">
+    @if (TempData["Toast"] is string toast)
+    {
+        <div class="toast toast--success" data-toast role="status">
+            <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-check-circle"></use></svg>
+            <span>@toast</span>
+            <button type="button" class="toast__close" data-toast-close aria-label="Закрыть">
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-x"></use></svg>
+            </button>
+        </div>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <div class="toast toast--error" data-toast role="alert">
+            <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-alert"></use></svg>
+            <span>@error</span>
+            <button type="button" class="toast__close" data-toast-close aria-label="Закрыть">
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-x"></use></svg>
+            </button>
+        </div>
+    }
+</div>
+
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

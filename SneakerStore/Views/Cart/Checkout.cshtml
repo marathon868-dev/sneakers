@@ -1,0 +1,165 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Оформление заказа";
+}
+<div class="container page-container">
+    <div class="page-head">
+        <div>
+            <nav class="breadcrumbs" aria-label="Хлебные крошки">
+                <a href="/">Главная</a>
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-chevron-right"></use></svg>
+                <a href="/cart">Корзина</a>
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-chevron-right"></use></svg>
+                <span>Оформление</span>
+            </nav>
+            <h1>Оформление заказа</h1>
+            <p>Заполните контакты и адрес — остальное мы сделаем сами</p>
+        </div>
+    </div>
+
+    <form method="post" action="/cart/checkout" class="checkout-layout" novalidate>
+        @Html.AntiForgeryToken()
+        <div class="checkout-main">
+            <div asp-validation-summary="ModelOnly" class="form-alert" role="alert"></div>
+
+            <section class="form-card">
+                <div class="form-card__head">
+                    <span class="form-card__step">1</span>
+                    <div>
+                        <h2>Получатель</h2>
+                        <p>Данные для связи и доставки</p>
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <label class="field">
+                        <span class="field__label">Получатель</span>
+                        <input asp-for="FullName" class="field__input" autocomplete="name" placeholder="Имя и фамилия" />
+                        <span asp-validation-for="FullName" class="field__error"></span>
+                    </label>
+                    <label class="field">
+                        <span class="field__label">Телефон</span>
+                        <input asp-for="Phone" class="field__input" type="tel" autocomplete="tel" placeholder="+7 900 000-00-00" data-phone-input />
+                        <span asp-validation-for="Phone" class="field__error"></span>
+                    </label>
+                    <label class="field field--full">
+                        <span class="field__label">Адрес доставки</span>
+                        <input asp-for="Address" class="field__input" autocomplete="street-address" placeholder="Город, улица, дом, квартира" />
+                        <span asp-validation-for="Address" class="field__error"></span>
+                    </label>
+                    <label class="field field--full">
+                        <span class="field__label">Комментарий курьеру <span class="field__optional">необязательно</span></span>
+                        <textarea asp-for="Comment" class="field__input field__input--area" rows="3" placeholder="Подъезд, этаж, код домофона или пожелания"></textarea>
+                        <span asp-validation-for="Comment" class="field__error"></span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="form-card">
+                <div class="form-card__head">
+                    <span class="form-card__step">2</span>
+                    <div>
+                        <h2>Доставка</h2>
+                        <p>Выберите удобный способ</p>
+                    </div>
+                </div>
+                <div class="option-grid">
+                    <label class="option-card">
+                        <input type="radio" asp-for="DeliveryMethod" value="courier" />
+                        <span class="option-card__body">
+                            <span class="option-card__icon"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-truck"></use></svg></span>
+                            <span class="option-card__text">
+                                <strong>Курьером</strong>
+                                <span>1–2 дня, бесплатно</span>
+                            </span>
+                            <span class="option-card__check"></span>
+                        </span>
+                    </label>
+                    <label class="option-card">
+                        <input type="radio" asp-for="DeliveryMethod" value="pickup" />
+                        <span class="option-card__body">
+                            <span class="option-card__icon"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-store"></use></svg></span>
+                            <span class="option-card__text">
+                                <strong>Пункт выдачи</strong>
+                                <span>Казань, ул. Баумана, 12</span>
+                            </span>
+                            <span class="option-card__check"></span>
+                        </span>
+                    </label>
+                </div>
+                <span asp-validation-for="DeliveryMethod" class="field__error"></span>
+            </section>
+
+            <section class="form-card">
+                <div class="form-card__head">
+                    <span class="form-card__step">3</span>
+                    <div>
+                        <h2>Оплата</h2>
+                        <p>Способ оплаты заказа</p>
+                    </div>
+                </div>
+                <div class="option-grid">
+                    <label class="option-card">
+                        <input type="radio" asp-for="PaymentMethod" value="card" />
+                        <span class="option-card__body">
+                            <span class="option-card__icon"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-credit-card"></use></svg></span>
+                            <span class="option-card__text">
+                                <strong>Картой онлайн</strong>
+                                <span>Безопасная оплата</span>
+                            </span>
+                            <span class="option-card__check"></span>
+                        </span>
+                    </label>
+                    <label class="option-card">
+                        <input type="radio" asp-for="PaymentMethod" value="cash" />
+                        <span class="option-card__body">
+                            <span class="option-card__icon"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-wallet"></use></svg></span>
+                            <span class="option-card__text">
+                                <strong>При получении</strong>
+                                <span>Картой или наличными</span>
+                            </span>
+                            <span class="option-card__check"></span>
+                        </span>
+                    </label>
+                </div>
+                <span asp-validation-for="PaymentMethod" class="field__error"></span>
+            </section>
+        </div>
+
+        <aside class="checkout-summary">
+            <h2>Ваш заказ</h2>
+            <div class="checkout-summary__items">
+                @foreach (var line in Model.Cart.Lines)
+                {
+                    <div class="checkout-item">
+                        <span class="checkout-item__image">
+                            <img src="@line.ImageUrl" alt="@line.ProductName" />
+                            <span class="checkout-item__qty">@line.Quantity</span>
+                        </span>
+                        <span class="checkout-item__info">
+                            <strong>@line.ProductName</strong>
+                            <span>@line.BrandName · размер @line.Size</span>
+                        </span>
+                        <span class="checkout-item__price">@Money(line.LineTotal)</span>
+                    </div>
+                }
+            </div>
+            <div class="cart-summary__rows">
+                <div><span>@Items(Model.Cart.Count)</span><span>@Money(Model.Cart.Total)</span></div>
+                <div><span>Доставка</span><span class="text-success">Бесплатно</span></div>
+            </div>
+            <div class="cart-summary__total">
+                <span>Итого</span>
+                <strong>@Money(Model.Cart.Total)</strong>
+            </div>
+            <button class="btn btn--primary btn--wide" type="submit">
+                Подтвердить заказ
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-check"></use></svg>
+            </button>
+            <a class="cart-summary__continue" href="/cart">
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-arrow-left"></use></svg>
+                Вернуться в корзину
+            </a>
+            <p class="checkout-summary__legal">Нажимая «Подтвердить заказ», вы соглашаетесь с условиями продажи и политикой возврата.</p>
+        </aside>
+    </form>
+</div>

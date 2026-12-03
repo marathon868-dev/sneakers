@@ -1,0 +1,99 @@
+@model AdminStocksPageViewModel
+@{
+    ViewData["Title"] = "Товары и остатки";
+    ViewData["AdminSection"] = "products";
+}
+<div class="container page-container">
+    <div class="page-head">
+        <div>
+            <span class="kicker">Администрирование</span>
+            <h1>Товары и остатки</h1>
+            <p>Корректируйте количество по размерам и пересчитывайте списания</p>
+        </div>
+        <form method="post" action="/admin/products/recalculate">
+            @Html.AntiForgeryToken()
+            <button class="btn btn--secondary" type="submit">
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-refresh"></use></svg>
+                Пересчитать остатки
+            </button>
+        </form>
+    </div>
+
+    @await Html.PartialAsync("_AdminNav")
+
+    <div class="admin-stats admin-stats--compact">
+        <div class="admin-stat">
+            <span class="admin-stat__icon admin-stat__icon--blue"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-boxes"></use></svg></span>
+            <div class="admin-stat__body"><span>Позиций</span><strong>@Model.Products.Count</strong></div>
+        </div>
+        <div class="admin-stat @(Model.LowStockCount > 0 ? "admin-stat--alert" : "")">
+            <span class="admin-stat__icon admin-stat__icon--red"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-alert"></use></svg></span>
+            <div class="admin-stat__body"><span>Низкий остаток</span><strong>@Model.LowStockCount</strong></div>
+        </div>
+        <div class="admin-stat">
+            <span class="admin-stat__icon admin-stat__icon--violet"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-x"></use></svg></span>
+            <div class="admin-stat__body"><span>Нет в наличии</span><strong>@Model.OutOfStockCount</strong></div>
+        </div>
+        <div class="admin-stat @(Model.PendingStockOrders > 0 ? "admin-stat--alert" : "")">
+            <span class="admin-stat__icon admin-stat__icon--amber"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-clock"></use></svg></span>
+            <div class="admin-stat__body"><span>Без списания</span><strong>@Model.PendingStockOrders</strong></div>
+        </div>
+    </div>
+
+    @if (Model.PendingStockOrders > 0)
+    {
+        <div class="admin-callout">
+            <span class="admin-callout__icon"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-info"></use></svg></span>
+            <div>
+                <strong>Есть заказы без списания остатков</strong>
+                <p>Нажмите «Пересчитать остатки», чтобы применить движения по всем необработанным заказам.</p>
+            </div>
+        </div>
+    }
+
+    <form method="post" action="/admin/products/stocks" class="stocks-form">
+        @Html.AntiForgeryToken()
+        <div class="stocks-list">
+            @foreach (var product in Model.Products)
+            {
+                <article class="stock-card @(product.IsOutOfStock ? "stock-card--out" : product.IsLowStock ? "stock-card--low" : "")">
+                    <div class="stock-card__head">
+                        <span class="stock-card__image"><img src="@product.ImageUrl" alt="@product.Name" loading="lazy" /></span>
+                        <div class="stock-card__title">
+                            <strong>@product.Name</strong>
+                            <span>@product.BrandName · @product.CategoryName</span>
+                        </div>
+                        <span class="stock-pill @(product.IsOutOfStock ? "stock-pill--out" : product.IsLowStock ? "stock-pill--low" : "stock-pill--ok")">
+                            @product.TotalStock шт.
+                        </span>
+                    </div>
+                    <div class="stock-card__sizes">
+                        @foreach (var variant in product.Variants)
+                        {
+                            <label class="stock-input @(variant.Stock <= 0 ? "stock-input--out" : variant.Stock <= 3 ? "stock-input--low" : "")">
+                                <span>@variant.Size</span>
+                                <input type="number"
+                                       name="stock_@variant.Id"
+                                       value="@variant.Stock"
+                                       min="0"
+                                       max="9999"
+                                       step="1"
+                                       inputmode="numeric"
+                                       data-integer-only
+                                       aria-label="Остаток размера @variant.Size" />
+                            </label>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+
+        <div class="form-actions form-actions--sticky">
+            <button class="btn btn--primary" type="submit">
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-check"></use></svg>
+                Сохранить остатки
+            </button>
+            <span class="form-actions__note">Красным отмечены позиции с остатком 3 шт. и меньше. Значения — целые неотрицательные числа.</span>
+        </div>
+    </form>
+</div>

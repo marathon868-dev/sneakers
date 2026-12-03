@@ -1,0 +1,104 @@
+@model OrderPageViewModel
+@{
+    ViewData["Title"] = $"Заказ {Model.OrderNumber}";
+}
+<div class="container page-container">
+    <div class="page-head">
+        <div>
+            <nav class="breadcrumbs" aria-label="Хлебные крошки">
+                <a href="/">Главная</a>
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-chevron-right"></use></svg>
+                <a href="/account">Мои заказы</a>
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-chevron-right"></use></svg>
+                <span>@Model.OrderNumber</span>
+            </nav>
+            <h1>Заказ @Model.OrderNumber</h1>
+            <p>Оформлен @DateTime(Model.CreatedAt) · @Items(Model.Lines.Sum(x => x.Quantity))</p>
+        </div>
+        <span class="status status--lg @StatusCss(Model.StatusCode)">@Model.StatusName</span>
+    </div>
+
+    @if (Model.IsNewOrder)
+    {
+        <div class="success-banner">
+            <span class="success-banner__icon"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-check-circle"></use></svg></span>
+            <div>
+                <strong>Спасибо! Заказ принят</strong>
+                <p>Мы свяжемся с вами по указанному телефону для подтверждения доставки.</p>
+            </div>
+        </div>
+    }
+
+    <div class="order-layout">
+        <div class="order-main">
+            <div class="form-card">
+                <div class="form-card__head">
+                    <span class="form-card__step"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-package"></use></svg></span>
+                    <div><h2>Состав заказа</h2><p>@Items(Model.Lines.Sum(x => x.Quantity))</p></div>
+                </div>
+                <div class="order-lines">
+                    @foreach (var line in Model.Lines)
+                    {
+                        <div class="order-line">
+                            <span class="order-line__image"><img src="@line.ImageUrl" alt="@line.ProductName" /></span>
+                            <div class="order-line__info">
+                                <strong>@line.ProductName</strong>
+                                <span>Размер @line.Size · @line.Quantity шт.</span>
+                            </div>
+                            <div class="order-line__price">
+                                <span>@Money(line.UnitPrice)</span>
+                                <strong>@Money(line.LineTotal)</strong>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="form-card">
+                <div class="form-card__head">
+                    <span class="form-card__step"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-map-pin"></use></svg></span>
+                    <div><h2>Доставка</h2><p>Курьером, 1–2 дня</p></div>
+                </div>
+                <div class="info-rows">
+                    <div><span>Получатель</span><strong>@Model.CustomerName</strong></div>
+                    <div><span>Телефон</span><strong>@Model.Phone</strong></div>
+                    <div><span>Адрес</span><strong>@Model.Address</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <aside class="order-summary">
+            <h2>Итого</h2>
+            <div class="cart-summary__rows">
+                <div><span>Товары</span><span>@Money(Model.TotalAmount)</span></div>
+                <div><span>Доставка</span><span class="text-success">Бесплатно</span></div>
+            </div>
+            <div class="cart-summary__total"><span>К оплате</span><strong>@Money(Model.TotalAmount)</strong></div>
+            <div class="order-timeline">
+                <div class="order-timeline__step @(Model.StatusCode is "New" or "Processing" or "Shipped" or "Delivered" ? "is-done" : "")">
+                    <span></span><div><strong>Принят</strong><small>Заказ оформлен</small></div>
+                </div>
+                <div class="order-timeline__step @(Model.StatusCode is "Processing" or "Shipped" or "Delivered" ? "is-done" : "")">
+                    <span></span><div><strong>Собирается</strong><small>Готовим к отправке</small></div>
+                </div>
+                <div class="order-timeline__step @(Model.StatusCode is "Shipped" or "Delivered" ? "is-done" : "")">
+                    <span></span><div><strong>В пути</strong><small>Передан курьеру</small></div>
+                </div>
+                <div class="order-timeline__step @(Model.StatusCode == "Delivered" ? "is-done" : "")">
+                    <span></span><div><strong>Доставлен</strong><small>Приятной носки</small></div>
+                </div>
+            </div>
+            @if (Model.CanManage)
+            {
+                <a class="btn btn--secondary btn--wide" href="/admin/orders/@Model.Id">
+                    <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-edit"></use></svg>
+                    Управлять заказом
+                </a>
+            }
+            <a class="btn btn--ghost btn--wide" href="/account">
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-arrow-left"></use></svg>
+                Все заказы
+            </a>
+        </aside>
+    </div>
+</div>

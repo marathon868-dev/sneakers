@@ -1,0 +1,151 @@
+@model AdminOrderCreateViewModel
+@{
+    ViewData["Title"] = "Новый заказ";
+    ViewData["AdminSection"] = "orders";
+}
+<div class="container page-container">
+    <div class="page-head">
+        <div>
+            <nav class="breadcrumbs" aria-label="Хлебные крошки">
+                <a href="/admin">Панель</a>
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-chevron-right"></use></svg>
+                <a href="/admin/orders">Заказы</a>
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-chevron-right"></use></svg>
+                <span>Новый заказ</span>
+            </nav>
+            <h1>Новый заказ</h1>
+            <p>Оформите заказ от имени покупателя</p>
+        </div>
+    </div>
+
+    @await Html.PartialAsync("_AdminNav")
+
+    <form method="post" action="/admin/orders/new" class="admin-order-form">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="form-alert" role="alert"></div>
+
+        <div class="admin-order-form__grid">
+            <section class="form-card">
+                <div class="form-card__head">
+                    <span class="form-card__step">1</span>
+                    <div><h2>Покупатель и доставка</h2><p>Кому оформляем заказ</p></div>
+                </div>
+                <div class="form-grid">
+                    <label class="field">
+                        <span class="field__label">Покупатель</span>
+                        <span class="field__select-wrap">
+                            <select name="UserId" class="field__input field__input--select" required>
+                                <option value="">Выберите покупателя</option>
+                                @foreach (var user in Model.Users)
+                                {
+                                    <option value="@user.Id" selected="@(Model.UserId == user.Id)">@user.FullName (@user.Login) — @user.RoleName</option>
+                                }
+                            </select>
+                            <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-chevron-down"></use></svg>
+                        </span>
+                        <span asp-validation-for="UserId" class="field__error"></span>
+                    </label>
+                    <label class="field">
+                        <span class="field__label">Статус</span>
+                        <span class="field__select-wrap">
+                            <select name="StatusId" class="field__input field__input--select" required>
+                                @foreach (var status in Model.Statuses)
+                                {
+                                    <option value="@status.Id" selected="@(Model.StatusId == status.Id)">@status.Name</option>
+                                }
+                            </select>
+                            <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-chevron-down"></use></svg>
+                        </span>
+                        <span asp-validation-for="StatusId" class="field__error"></span>
+                    </label>
+                    <label class="field field--full">
+                        <span class="field__label">Телефон</span>
+                        <input name="Phone" class="field__input" value="@Model.Phone" placeholder="+7 900 000-00-00" data-phone-input required />
+                        <span asp-validation-for="Phone" class="field__error"></span>
+                    </label>
+                    <label class="field field--full">
+                        <span class="field__label">Адрес</span>
+                        <input name="Address" class="field__input" value="@Model.Address" placeholder="Город, улица, дом, квартира" required />
+                        <span asp-validation-for="Address" class="field__error"></span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="form-card">
+                <div class="form-card__head">
+                    <span class="form-card__step">2</span>
+                    <div><h2>Позиции заказа</h2><p>Товар, размер и количество</p></div>
+                </div>
+
+                <div class="order-item-rows" data-order-items>
+                    @for (var i = 0; i < Model.Items.Count; i++)
+                    {
+                        <div class="order-item-row" data-order-item>
+                            <label class="field">
+                                <span class="field__label">Товар и размер</span>
+                                <span class="field__select-wrap">
+                                    <select name="Items[@i].VariantId" class="field__input field__input--select">
+                                        <option value="">Выберите позицию</option>
+                                        @foreach (var variant in Model.Variants)
+                                        {
+                                            <option value="@variant.Id" selected="@(Model.Items[i].VariantId == variant.Id)">
+                                                @variant.DisplayName — @Money(variant.Price)
+                                            </option>
+                                        }
+                                    </select>
+                                    <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-chevron-down"></use></svg>
+                                </span>
+                            </label>
+                            <label class="field field--qty">
+                                <span class="field__label">Кол-во</span>
+                                <input type="number" name="Items[@i].Quantity" class="field__input" value="@Model.Items[i].Quantity" min="1" max="99" step="1" inputmode="numeric" data-integer-only />
+                            </label>
+                            <button type="button" class="icon-button icon-button--danger" data-remove-item aria-label="Удалить позицию">
+                                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-trash"></use></svg>
+                            </button>
+                        </div>
+                    }
+                </div>
+
+                <template id="order-item-template">
+                    <div class="order-item-row" data-order-item>
+                        <label class="field">
+                            <span class="field__label">Товар и размер</span>
+                            <span class="field__select-wrap">
+                                <select name="Items[__index__].VariantId" class="field__input field__input--select">
+                                    <option value="">Выберите позицию</option>
+                                    @foreach (var variant in Model.Variants)
+                                    {
+                                        <option value="@variant.Id">@variant.DisplayName — @Money(variant.Price)</option>
+                                    }
+                                </select>
+                                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-chevron-down"></use></svg>
+                            </span>
+                        </label>
+                        <label class="field field--qty">
+                            <span class="field__label">Кол-во</span>
+                            <input type="number" name="Items[__index__].Quantity" class="field__input" value="1" min="1" max="99" step="1" inputmode="numeric" data-integer-only />
+                        </label>
+                        <button type="button" class="icon-button icon-button--danger" data-remove-item aria-label="Удалить позицию">
+                            <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-trash"></use></svg>
+                        </button>
+                    </div>
+                </template>
+
+                <button type="button" class="btn btn--secondary btn--sm" data-add-item>
+                    <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-plus"></use></svg>
+                    Добавить позицию
+                </button>
+            </section>
+        </div>
+
+        <div class="form-actions form-actions--sticky">
+            <button class="btn btn--primary" type="submit">
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-check"></use></svg>
+                Создать заказ
+            </button>
+            <a class="btn btn--ghost" href="/admin/orders">Отмена</a>
+            <span class="form-actions__note">Остатки будут списаны автоматически, если статус не «Отменён».</span>
+        </div>
+    </form>
+</div>

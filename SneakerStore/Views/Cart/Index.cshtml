@@ -1,0 +1,134 @@
+@model CartViewModel
+@{
+    ViewData["Title"] = "Корзина";
+}
+<div class="container page-container">
+    <div class="page-head">
+        <div>
+            <nav class="breadcrumbs" aria-label="Хлебные крошки">
+                <a href="/">Главная</a>
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-chevron-right"></use></svg>
+                <span>Корзина</span>
+            </nav>
+            <h1>Корзина</h1>
+            <p>@Items(Model.Count) · проверьте размеры и количество перед оформлением</p>
+        </div>
+        @if (!Model.IsEmpty)
+        {
+            <form method="post" action="/cart/clear">
+                @Html.AntiForgeryToken()
+                <button class="btn btn--ghost" type="submit">
+                    <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-trash"></use></svg>
+                    Очистить
+                </button>
+            </form>
+        }
+    </div>
+
+    @if (Model.IsEmpty)
+    {
+        <div class="empty-state empty-state--page">
+            <span class="empty-state__icon"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-cart"></use></svg></span>
+            <h2>В корзине пока пусто</h2>
+            <p>Добавьте пару из каталога — мы сохраним её здесь, пока вы выбираете.</p>
+            <a class="btn btn--primary" href="/#catalog">
+                Перейти в каталог
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-arrow-right"></use></svg>
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="cart-layout">
+            <div class="cart-list">
+                @foreach (var line in Model.Lines)
+                {
+                    <article class="cart-line">
+                        <a class="cart-line__image" href="/product/@line.ProductId">
+                            <img src="@line.ImageUrl" alt="@line.ProductName" />
+                        </a>
+                        <div class="cart-line__info">
+                            <span class="cart-line__brand">@line.BrandName</span>
+                            <a class="cart-line__name" href="/product/@line.ProductId">@line.ProductName</a>
+                            <span class="cart-line__size">
+                                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-tag"></use></svg>
+                                Размер @line.Size
+                            </span>
+                            @if (line.Quantity > line.Stock)
+                            {
+                                <span class="cart-line__warning">Доступно только @line.Stock шт.</span>
+                            }
+                            else if (line.Stock <= 3)
+                            {
+                                <span class="cart-line__warning">Осталось @line.Stock шт.</span>
+                            }
+                        </div>
+                        <div class="cart-line__price">
+                            <span class="cart-line__unit">@Money(line.UnitPrice)</span>
+                            <span class="cart-line__total">@Money(line.LineTotal)</span>
+                        </div>
+                        <div class="cart-line__controls">
+                            <form class="cart-qty" method="post" action="/cart/update" data-cart-qty-form>
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="variantId" value="@line.VariantId" />
+                                <button type="button" class="cart-qty__button" data-cart-minus aria-label="Уменьшить количество">
+                                    <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-minus"></use></svg>
+                                </button>
+                                <input class="cart-qty__input"
+                                       type="number"
+                                       name="quantity"
+                                       value="@line.Quantity"
+                                       min="1"
+                                       max="@line.Stock"
+                                       step="1"
+                                       inputmode="numeric"
+                                       data-cart-qty
+                                       data-integer-only
+                                       aria-label="Количество" />
+                                <button type="button" class="cart-qty__button" data-cart-plus aria-label="Увеличить количество">
+                                    <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-plus"></use></svg>
+                                </button>
+                                <button class="visually-hidden" type="submit">Обновить</button>
+                            </form>
+                            <form method="post" action="/cart/remove">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="variantId" value="@line.VariantId" />
+                                <button class="icon-button icon-button--danger" type="submit" aria-label="Удалить @line.ProductName" title="Удалить">
+                                    <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-trash"></use></svg>
+                                </button>
+                            </form>
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <aside class="cart-summary">
+                <h2>Ваш заказ</h2>
+                <div class="cart-summary__rows">
+                    <div><span>@Items(Model.Count)</span><span>@Money(Model.Total)</span></div>
+                    <div><span>Доставка</span><span class="text-success">Бесплатно</span></div>
+                </div>
+                <div class="cart-summary__note">
+                    <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-percent"></use></svg>
+                    Скидка 25% на подходящие модели уже учтена в цене.
+                </div>
+                <div class="cart-summary__total">
+                    <span>Итого</span>
+                    <strong>@Money(Model.Total)</strong>
+                </div>
+                <a class="btn btn--primary btn--wide" href="/cart/checkout">
+                    Оформить заказ
+                    <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-arrow-right"></use></svg>
+                </a>
+                <a class="cart-summary__continue" href="/#catalog">
+                    <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-arrow-left"></use></svg>
+                    Продолжить покупки
+                </a>
+                <div class="cart-summary__perks">
+                    <span><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-shield"></use></svg> Безопасная оплата</span>
+                    <span><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-refresh"></use></svg> Возврат 14 дней</span>
+                </div>
+            </aside>
+        </div>
+    }
+</div>

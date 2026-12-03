@@ -1,0 +1,179 @@
+﻿@model CatalogPageViewModel
+@{
+    ViewData["Title"] = "Кроссовки";
+    var hero = Model.HeroProduct;
+    var currentCategory = Model.Category;
+    var currentSort = Model.Sort;
+}
+<section class="hero-section">
+    <div class="container">
+        <div class="hero">
+            <div class="hero__content">
+                <span class="hero__eyebrow">
+                    <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-spark"></use></svg>
+                    Новая коллекция 2026
+                </span>
+                <h1>Кроссовки,<br />в которых хочется двигаться</h1>
+                <p>Беговые, баскетбольные и городские модели. Оригинальные пары, точные размеры и доставка по всей России.</p>
+                <div class="hero__actions">
+                    <a class="btn btn--light" href="#catalog">
+                        Смотреть каталог
+                        <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-arrow-right"></use></svg>
+                    </a>
+                    <a class="btn btn--ghost-light" href="/?category=running#catalog">Беговые модели</a>
+                </div>
+                <div class="hero__stats">
+                    <div class="hero-stat">
+                        <strong>@Model.TotalCount</strong>
+                        <span>моделей в наличии</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>@Model.DiscountCount</strong>
+                        <span>со скидкой 25%</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>1–2 дня</strong>
+                        <span>средняя доставка</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero__visual" aria-hidden="@(hero is null ? "true" : "false")">
+                <span class="hero__glow"></span>
+                <span class="hero__badge">
+                    <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-percent"></use></svg>
+                    −25%
+                </span>
+                @if (hero is not null)
+                {
+                    <a class="hero__image-link" href="/product/@hero.Id" aria-label="Открыть @hero.Name">
+                        <img class="hero__image" src="@hero.ImageUrl" alt="@hero.Name" />
+                    </a>
+                    <a class="hero__mini-card" href="/product/@hero.Id">
+                        <span class="hero__mini-label">Хит недели</span>
+                        <strong>@hero.Name</strong>
+                        <span class="hero__mini-prices">
+                            <span>@Money(hero.Price)</span>
+                            @if (hero.HasDiscount)
+                            {
+                                <s>@Money(hero.OldPrice)</s>
+                            }
+                        </span>
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="benefits-section">
+    <div class="container benefits">
+        <div class="benefit">
+            <span class="benefit__icon"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-truck"></use></svg></span>
+            <div><strong>Доставка 1–2 дня</strong><span>Курьером и в пункты выдачи</span></div>
+        </div>
+        <div class="benefit">
+            <span class="benefit__icon"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-refresh"></use></svg></span>
+            <div><strong>Возврат 14 дней</strong><span>Без лишних вопросов</span></div>
+        </div>
+        <div class="benefit">
+            <span class="benefit__icon"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-shield"></use></svg></span>
+            <div><strong>Только оригинал</strong><span>Проверенные поставщики</span></div>
+        </div>
+        <div class="benefit">
+            <span class="benefit__icon"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-headset"></use></svg></span>
+            <div><strong>Поддержка 10:00–22:00</strong><span>Поможем с выбором размера</span></div>
+        </div>
+    </div>
+</section>
+
+<section class="catalog-section" id="catalog">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <span class="kicker">Каталог</span>
+                <h2>Выберите свою пару</h2>
+                <p class="section-head__sub">
+                    Показано <span data-product-count>@Model.Products.Count</span> из @Model.TotalCount
+                    <span class="section-head__hint">Поиск и фильтры обновляют каталог сразу</span>
+                </p>
+            </div>
+            <div class="discount-note">
+                <span class="discount-note__icon"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-percent"></use></svg></span>
+                <div>
+                    <strong>−25% на избранные модели</strong>
+                    <span>Автоматическая скидка для товаров без заказов в прошлом месяце</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="catalog-panel" data-catalog data-endpoint="/catalog/filter">
+            <div class="catalog-toolbar">
+                <div class="catalog-search">
+                    <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-search"></use></svg>
+                    <input type="search"
+                           value="@Model.Search"
+                           placeholder="Поиск по названию, бренду или категории"
+                           aria-label="Динамический поиск по каталогу"
+                           autocomplete="off"
+                           data-catalog-search />
+                    <button type="button" class="catalog-search__clear" data-catalog-clear aria-label="Очистить поиск" hidden>
+                        <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-x"></use></svg>
+                    </button>
+                </div>
+
+                <label class="catalog-sort" for="catalog-sort">
+                    <span class="catalog-sort__label">
+                        <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-sort"></use></svg>
+                        Сортировка
+                    </span>
+                    <select id="catalog-sort" data-catalog-sort>
+                        <option value="popular" selected="@(currentSort == "popular")">Сначала популярные</option>
+                        <option value="price-asc" selected="@(currentSort == "price-asc")">Сначала дешевле</option>
+                        <option value="price-desc" selected="@(currentSort == "price-desc")">Сначала дороже</option>
+                        <option value="rating" selected="@(currentSort == "rating")">По рейтингу</option>
+                        <option value="discount" selected="@(currentSort == "discount")">По размеру скидки</option>
+                    </select>
+                    <svg class="icon catalog-sort__chevron" aria-hidden="true"><use href="/images/icons.svg#i-chevron-down"></use></svg>
+                </label>
+            </div>
+
+            <div class="category-chips" role="group" aria-label="Фильтр по категориям">
+                <button type="button" class="chip @(string.IsNullOrEmpty(currentCategory) ? "chip--active" : "")" data-category="">
+                    Все <span>@Model.TotalCount</span>
+                </button>
+                @foreach (var category in Model.Categories)
+                {
+                    <button type="button"
+                            class="chip @(category.IsActive ? "chip--active" : "")"
+                            data-category="@category.Slug">
+                        @category.Name <span>@category.Count</span>
+                    </button>
+                }
+            </div>
+
+            <div class="catalog-results" data-catalog-results>
+                @await Html.PartialAsync("_ProductGrid", Model)
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="promo-strip-section">
+    <div class="container">
+        <div class="promo-strip">
+            <div class="promo-strip__content">
+                <span class="promo-strip__label">
+                    <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-tag"></use></svg>
+                    Скидка 25%
+                </span>
+                <h2>Модели, которые ждут своего покупателя</h2>
+                <p>Если пару не заказывали в прошлом месяце, мы автоматически снижаем цену на 25%. Скидка уже видна в каталоге — ничего не нужно вводить.</p>
+            </div>
+            <a class="btn btn--primary" href="/?sort=discount#catalog">
+                Показать со скидкой
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-arrow-right"></use></svg>
+            </a>
+        </div>
+    </div>
+</section>

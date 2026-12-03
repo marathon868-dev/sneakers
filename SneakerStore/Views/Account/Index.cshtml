@@ -1,0 +1,102 @@
+@model AccountViewModel
+@{
+    ViewData["Title"] = "Личный кабинет";
+}
+<div class="container page-container">
+    <div class="account-head">
+        <div class="account-head__profile">
+            <span class="account-avatar">@Model.FullName.Substring(0, 1)</span>
+            <div>
+                <span class="kicker">@Model.RoleName</span>
+                <h1>@Model.FullName</h1>
+                <p>Логин: <strong>@Model.Login</strong></p>
+            </div>
+        </div>
+        <div class="account-head__actions">
+            @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+            {
+                <a class="btn btn--secondary" href="/admin">
+                    <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-settings"></use></svg>
+                    Панель управления
+                </a>
+            }
+            <a class="btn btn--primary" href="/#catalog">
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-grid"></use></svg>
+                В каталог
+            </a>
+        </div>
+    </div>
+
+    <div class="account-stats">
+        <div class="account-stat">
+            <span class="account-stat__icon"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-package"></use></svg></span>
+            <div><strong>@Model.Orders.Count</strong><span>@Format.Plural(Model.Orders.Count, "заказ", "заказа", "заказов")</span></div>
+        </div>
+        <div class="account-stat">
+            <span class="account-stat__icon"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-wallet"></use></svg></span>
+            <div><strong>@Money(Model.Orders.Where(x => x.StatusCode != "Cancelled").Sum(x => x.TotalAmount))</strong><span>общая сумма</span></div>
+        </div>
+        <div class="account-stat">
+            <span class="account-stat__icon"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-check-circle"></use></svg></span>
+            <div><strong>@Model.Orders.Count(x => x.StatusCode == "Delivered")</strong><span>доставлено</span></div>
+        </div>
+    </div>
+
+    <section class="account-orders">
+        <div class="section-head section-head--compact">
+            <div>
+                <span class="kicker">История</span>
+                <h2>Мои заказы</h2>
+            </div>
+            <a class="link-arrow" href="/#catalog">
+                Сделать новый заказ
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-arrow-right"></use></svg>
+            </a>
+        </div>
+
+        @if (Model.Orders.Count == 0)
+        {
+            <div class="empty-state empty-state--page">
+                <span class="empty-state__icon"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-boxes"></use></svg></span>
+                <h2>Заказов пока нет</h2>
+                <p>Выберите первую пару — она появится в этом списке сразу после оформления.</p>
+                <a class="btn btn--primary" href="/#catalog">Перейти в каталог</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-card">
+                <table class="data-table data-table--orders">
+                    <thead>
+                        <tr>
+                            <th>Заказ</th>
+                            <th>Дата</th>
+                            <th>Товары</th>
+                            <th>Статус</th>
+                            <th class="text-right">Сумма</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model.Orders)
+                        {
+                            <tr>
+                                <td><strong>@order.OrderNumber</strong></td>
+                                <td>@DateTime(order.CreatedAt)</td>
+                                <td>@Items(order.ItemsCount)</td>
+                                <td><span class="status @StatusCss(order.StatusCode)">@order.StatusName</span></td>
+                                <td class="text-right"><strong>@Money(order.TotalAmount)</strong></td>
+                                <td class="text-right">
+                                    <a class="btn btn--ghost btn--sm" href="/order/@order.Id">
+                                        Подробнее
+                                        <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-chevron-right"></use></svg>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

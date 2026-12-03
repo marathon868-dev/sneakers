@@ -1,0 +1,87 @@
+%% ER-диаграмма БД «Система оформления заказа обуви» (SneakerLab)
+%% PostgreSQL, 3НФ
+erDiagram
+    roles ||--o{ users : "роль пользователя"
+    users ||--o{ orders : "оформляет заказы"
+    order_statuses ||--o{ orders : "статус заказа"
+    orders ||--|{ order_items : "состоит из позиций"
+    products ||--o{ order_items : "товар в позиции"
+    product_variants ||--o{ order_items : "размер в позиции"
+    categories ||--o{ products : "категория товара"
+    brands ||--o{ products : "бренд товара"
+    products ||--|{ product_variants : "размерный ряд"
+
+    roles {
+        int id PK
+        varchar code UK "Admin / Manager / Customer"
+        varchar name "Отображаемое название"
+    }
+
+    users {
+        int id PK
+        varchar login UK "Логин для входа"
+        varchar full_name "ФИО покупателя"
+        int role_id FK
+        timestamptz created_at
+    }
+
+    categories {
+        int id PK
+        varchar name "Беговые, Баскетбольные..."
+        varchar slug UK "running, basketball..."
+    }
+
+    brands {
+        int id PK
+        varchar name UK "Nike, ASICS, Jordan..."
+    }
+
+    products {
+        int id PK
+        varchar name "Наименование модели"
+        varchar slug UK
+        text description
+        int category_id FK
+        int brand_id FK
+        numeric price "Базовая цена"
+        numeric rating "0..5"
+        int review_count
+        varchar image_url
+        bool is_active
+        timestamptz created_at
+    }
+
+    product_variants {
+        int id PK
+        int product_id FK
+        int size "Размер 16..50"
+        int stock "Остаток >= 0"
+        varchar sku UK "Артикул размера"
+    }
+
+    order_statuses {
+        int id PK
+        varchar code UK "New / Processing / Shipped / Delivered / Cancelled"
+        varchar name "Новый, В сборке..."
+    }
+
+    orders {
+        int id PK
+        varchar order_number UK "SN-2026-1001"
+        int user_id FK
+        int status_id FK
+        timestamptz created_at
+        varchar address
+        varchar phone
+        numeric total_amount "Сумма с учётом скидки"
+        bool stock_applied "Остатки списаны"
+    }
+
+    order_items {
+        int id PK
+        int order_id FK
+        int product_id FK
+        int variant_id FK
+        int quantity "> 0"
+        numeric unit_price "Цена на момент заказа"
+    }

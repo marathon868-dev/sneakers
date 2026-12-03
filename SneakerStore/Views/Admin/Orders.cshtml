@@ -1,0 +1,85 @@
+@model AdminOrdersViewModel
+@{
+    ViewData["Title"] = "Заказы";
+    ViewData["AdminSection"] = "orders";
+}
+<div class="container page-container">
+    <div class="page-head">
+        <div>
+            <span class="kicker">Администрирование</span>
+            <h1>Заказы</h1>
+            <p>Просмотр, поиск и управление заказами магазина</p>
+        </div>
+    </div>
+
+    @await Html.PartialAsync("_AdminNav")
+
+    <form class="admin-filters" method="get" action="/admin/orders">
+        <label class="catalog-search">
+            <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-search"></use></svg>
+            <input type="search" name="q" value="@Model.Search" placeholder="Номер заказа, покупатель или телефон" autocomplete="off" />
+        </label>
+        <label class="catalog-sort">
+            <span class="catalog-sort__label"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-filter"></use></svg> Статус</span>
+            <select name="status">
+                <option value="">Все статусы</option>
+                @foreach (var status in Model.Statuses)
+                {
+                    <option value="@status.Code" selected="@(Model.Status == status.Code)">@status.Name</option>
+                }
+            </select>
+            <svg class="icon catalog-sort__chevron" aria-hidden="true"><use href="/images/icons.svg#i-chevron-down"></use></svg>
+        </label>
+        <button class="btn btn--secondary" type="submit">Применить</button>
+        @if (!string.IsNullOrEmpty(Model.Search) || !string.IsNullOrEmpty(Model.Status))
+        {
+            <a class="btn btn--ghost" href="/admin/orders">Сбросить</a>
+        }
+    </form>
+
+    <div class="table-card">
+        <div class="table-card__head">
+            <div><h2>Список заказов</h2><p>@Model.Orders.Count @Format.Plural(Model.Orders.Count, "запись", "записи", "записей")</p></div>
+        </div>
+        @if (Model.Orders.Count == 0)
+        {
+            <div class="table-empty">Заказы не найдены. Измените фильтры или создайте новый заказ.</div>
+        }
+        else
+        {
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Заказ</th>
+                            <th>Дата</th>
+                            <th>Клиент</th>
+                            <th>Товары</th>
+                            <th>Статус</th>
+                            <th class="text-right">Сумма</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model.Orders)
+                        {
+                            <tr>
+                                <td><a class="table-link" href="/admin/orders/@order.Id">@order.OrderNumber</a></td>
+                                <td>@DateTime(order.CreatedAt)</td>
+                                <td>@order.CustomerName</td>
+                                <td>@Items(order.ItemsCount)</td>
+                                <td><span class="status @StatusCss(order.StatusCode)">@order.StatusName</span></td>
+                                <td class="text-right"><strong>@Money(order.TotalAmount)</strong></td>
+                                <td class="text-right">
+                                    <a class="icon-button" href="/admin/orders/@order.Id" title="Открыть заказ" aria-label="Открыть заказ @order.OrderNumber">
+                                        <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-chevron-right"></use></svg>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

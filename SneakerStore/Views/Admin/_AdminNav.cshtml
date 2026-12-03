@@ -1,0 +1,25 @@
+@{
+    var current = ViewData["AdminSection"] as string ?? "dashboard";
+}
+<div class="admin-nav">
+    <div class="container admin-nav__inner">
+        <nav class="admin-tabs" aria-label="Разделы панели управления">
+            <a class="admin-tab @(current == "dashboard" ? "admin-tab--active" : "")" href="/admin">
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-chart"></use></svg>
+                Обзор
+            </a>
+            <a class="admin-tab @(current == "orders" ? "admin-tab--active" : "")" href="/admin/orders">
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-package"></use></svg>
+                Заказы
+            </a>
+            <a class="admin-tab @(current == "products" ? "admin-tab--active" : "")" href="/admin/products">
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-boxes"></use></svg>
+                Товары и остатки
+            </a>
+        </nav>
+        <a class="btn btn--primary btn--sm" href="/admin/orders/new">
+            <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-plus"></use></svg>
+            Новый заказ
+        </a>
+    </div>
+</div>

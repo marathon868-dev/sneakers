@@ -1,0 +1,189 @@
+@model ProductDetailsViewModel
+@{
+    ViewData["Title"] = Model.Card.Name;
+    var card = Model.Card;
+    var available = Model.Variants.Where(x => x.Stock > 0).ToList();
+    var firstAvailable = available.FirstOrDefault();
+    var selectedStock = firstAvailable?.Stock ?? 0;
+    var sizes = string.Join(", ", available.Select(x => x.Size));
+}
+<div class="container">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a>
+        <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-chevron-right"></use></svg>
+        <a href="/?category=@card.CategorySlug#catalog">@card.CategoryName</a>
+        <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-chevron-right"></use></svg>
+        <span>@card.Name</span>
+    </nav>
+
+    <section class="product-detail">
+        <div class="product-detail__media @(card.IsLowStock ? "product-detail__media--low" : "")">
+            @if (card.HasDiscount)
+            {
+                <span class="badge badge--discount">
+                    <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-percent"></use></svg>
+                    −@card.DiscountPercent%
+                </span>
+            }
+            <img src="@card.ImageUrl" alt="@card.Name" />
+            <div class="product-detail__media-note">
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-shield"></use></svg>
+                Оригинал. Проверено перед отправкой
+            </div>
+        </div>
+
+        <div class="product-detail__info">
+            <div class="product-detail__brand-row">
+                <span class="product-detail__brand">@card.BrandName</span>
+                <span class="product-detail__category">@card.CategoryName</span>
+            </div>
+            <h1>@card.Name</h1>
+
+            <div class="product-detail__rating">
+                <span class="rating-stars" aria-label="Рейтинг @card.Rating.ToString("0.0") из 5">
+                    @for (var i = 0; i < 5; i++)
+                    {
+                        <svg class="icon icon--star @(i < Math.Round(card.Rating) ? "icon--star-on" : "")" aria-hidden="true"><use href="/images/icons.svg#i-star"></use></svg>
+                    }
+                </span>
+                <strong>@card.Rating.ToString("0.0")</strong>
+                <span>@card.ReviewCount @Plural(card.ReviewCount, "отзыв", "отзыва", "отзывов")</span>
+            </div>
+
+            <div class="product-detail__price-block">
+                <span class="product-detail__price">@Money(card.Price)</span>
+                @if (card.HasDiscount)
+                {
+                    <span class="product-detail__old-price">@Money(card.OldPrice)</span>
+                    <span class="badge badge--soft">Выгода @Money(card.OldPrice - card.Price)</span>
+                }
+            </div>
+
+            <div class="product-detail__stock @(card.IsOutOfStock ? "stock--out" : card.IsLowStock ? "stock--low" : "")">
+                <span class="stock-dot"></span>
+                <span data-selected-stock>@Stock(selectedStock)</span>
+                @if (card.IsLowStock)
+                {
+                    <span class="product-detail__stock-note">Успейте добавить в корзину</span>
+                }
+            </div>
+
+            @if (available.Count > 0)
+            {
+                <form class="product-form" method="post" action="/cart/add" data-product-form>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="/cart" />
+
+                    <div class="product-form__section">
+                        <div class="product-form__label-row">
+                            <span class="product-form__label">Размер</span>
+                            <span class="product-form__hint">Доступно: @sizes</span>
+                        </div>
+                        <div class="size-picker">
+                            @foreach (var variant in Model.Variants)
+                            {
+                                var isAvailable = variant.Stock > 0;
+                                <label class="size-option @(isAvailable ? "" : "size-option--disabled")" title="@(isAvailable ? $"В наличии {variant.Stock} шт." : "Нет в наличии")">
+                                    <input type="radio"
+                                           name="variantId"
+                                           value="@variant.Id"
+                                           data-stock="@variant.Stock"
+                                           checked="@(firstAvailable?.Id == variant.Id)"
+                                           disabled="@(!isAvailable)" />
+                                    <span>@variant.Size</span>
+                                </label>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="product-form__row">
+                        <div class="qty-control" data-qty-control>
+                            <button type="button" class="qty-control__button" data-qty-minus aria-label="Уменьшить количество">
+                                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-minus"></use></svg>
+                            </button>
+                            <input class="qty-control__input"
+                                   type="number"
+                                   name="quantity"
+                                   value="1"
+                                   min="1"
+                                   max="@selectedStock"
+                                   step="1"
+                                   inputmode="numeric"
+                                   data-qty-input
+                                   data-integer-only
+                                   aria-label="Количество" />
+                            <button type="button" class="qty-control__button" data-qty-plus aria-label="Увеличить количество">
+                                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-plus"></use></svg>
+                            </button>
+                        </div>
+                        <button type="submit" class="btn btn--primary btn--wide">
+                            <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-cart"></use></svg>
+                            Добавить в корзину
+                        </button>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <div class="out-of-stock-panel">
+                    <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-alert"></use></svg>
+                    <div>
+                        <strong>Нет в наличии</strong>
+                        <span>Эта модель временно недоступна. Посмотрите похожие пары ниже.</span>
+                    </div>
+                </div>
+            }
+
+            <div class="product-perks">
+                <div class="product-perk">
+                    <span class="product-perk__icon"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-truck"></use></svg></span>
+                    <div><strong>Доставка 1–2 дня</strong><span>Бесплатно от 5 000 ₽</span></div>
+                </div>
+                <div class="product-perk">
+                    <span class="product-perk__icon"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-refresh"></use></svg></span>
+                    <div><strong>Возврат 14 дней</strong><span>Если размер не подошёл</span></div>
+                </div>
+                <div class="product-perk">
+                    <span class="product-perk__icon"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-credit-card"></use></svg></span>
+                    <div><strong>Оплата при получении</strong><span>Или картой онлайн</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="product-info-grid">
+        <div class="info-card">
+            <h2>Описание</h2>
+            <p>@Model.Description</p>
+            <p>Пара подходит для повседневной носки и активных прогулок. Рекомендуем выбирать привычный размер; если вы между размерами — берите больший.</p>
+        </div>
+        <div class="info-card">
+            <h2>Характеристики</h2>
+            <dl class="spec-list">
+                <div><dt>Бренд</dt><dd>@card.BrandName</dd></div>
+                <div><dt>Категория</dt><dd>@card.CategoryName</dd></div>
+                <div><dt>Доступные размеры</dt><dd>@(available.Count > 0 ? sizes : "Нет в наличии")</dd></div>
+                <div><dt>Всего в наличии</dt><dd>@card.Stock шт.</dd></div>
+                <div><dt>Сезон</dt><dd>Круглый год</dd></div>
+                <div><dt>Страна бренда</dt><dd>Международный</dd></div>
+            </dl>
+        </div>
+    </section>
+
+    @if (Model.Related.Count > 0)
+    {
+        <section class="related-section">
+            <div class="section-head section-head--compact">
+                <div>
+                    <span class="kicker">Похожие модели</span>
+                    <h2>Ещё варианты</h2>
+                </div>
+                <a class="link-arrow" href="/?category=@card.CategorySlug#catalog">
+                    Вся категория
+                    <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#i-arrow-right"></use></svg>
+                </a>
+            </div>
+            @await Html.PartialAsync("_ProductGrid", new CatalogPageViewModel { Products = Model.Related })
+        </section>
+    }
+</div>
